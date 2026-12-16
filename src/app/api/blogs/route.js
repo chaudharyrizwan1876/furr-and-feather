@@ -2,6 +2,8 @@ import connectDB from '@/lib/mongodb';
 import Blog from '@/models/Blog';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { NextResponse } from 'next/server';
+import { notifySearchEngines } from '@/lib/indexnow';
+import { VET } from '@/lib/site';
 
 // GET /api/blogs — Fetch all blogs
 // ?published=true — only published blogs (for customer-facing pages)
@@ -68,13 +70,14 @@ export async function POST(request) {
       excerpt: body.excerpt?.trim() || stripHtml(body.content).slice(0, 150) + '...',
       image: body.image || '',
       category: body.category || 'General',
-      author: body.author?.trim() || 'Admin',
+      author: body.author?.trim() || VET.name,
       isPublished: body.isPublished ?? false,
       metaTitle: body.metaTitle?.trim() || body.title.trim(),
       metaDescription: body.metaDescription?.trim() || body.excerpt?.trim() || '',
       focusKeyword: body.focusKeyword?.trim() || '',
     });
 
+    if (blog.isPublished) notifySearchEngines([`/blog/${blog.slug}`, '/blog']);
     return NextResponse.json(blog, { status: 201 });
   } catch (error) {
     return NextResponse.json({ message: error.message }, { status: 500 });

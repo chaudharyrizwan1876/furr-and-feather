@@ -2,6 +2,8 @@ import connectDB from '@/lib/mongodb';
 import Product from '@/models/Product';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { NextResponse } from 'next/server';
+import { notifySearchEngines } from '@/lib/indexnow';
+import { categoryUrl } from '@/lib/categories';
 
 // GET /api/products — Fetch all products (with filters)
 export async function GET(request) {
@@ -61,6 +63,7 @@ export async function POST(request) {
     const newProduct = new Product(body);
     const savedProduct = await newProduct.save();
 
+    if (savedProduct.isActive) notifySearchEngines([`/products/${savedProduct.slug}`, categoryUrl(savedProduct.category)]);
     return NextResponse.json(savedProduct, { status: 201 });
   } catch (error) {
     return NextResponse.json({ message: error.message }, { status: 500 });

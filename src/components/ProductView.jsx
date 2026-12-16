@@ -6,6 +6,7 @@ import useCartStore from '@/store/useCartStore';
 import toast from 'react-hot-toast';
 import { slugify as slugifyBrand } from '@/lib/slugify';
 import { optimizedImage } from '@/lib/cloudinaryUrl';
+import { PRODUCT_FAQS } from '@/lib/faqs';
 
 function StarRating({ rating }) {
   return (
@@ -225,7 +226,7 @@ export default function ProductView({ product, relatedProducts, reviews, related
 
           {/* Trust Badges */}
           <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', padding: '14px', backgroundColor: 'var(--bg)', borderRadius: '10px' }}>
-            {['💵 Cash on Delivery', '↩️ Easy Returns', '✅ Genuine Products', '👨‍⚕️ Vet Approved'].map((badge) => (
+            {['💵 Cash on Delivery', '✅ Genuine Products', '👨‍⚕️ Vet Approved'].map((badge) => (
               <span key={badge} style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>{badge}</span>
             ))}
           </div>
@@ -349,6 +350,17 @@ export default function ProductView({ product, relatedProducts, reviews, related
           </div>
         )}
       </div>
+
+      {/* FAQ: the same questions are marked up as FAQPage on the server */}
+      <section style={{ backgroundColor: 'white', borderRadius: '16px', padding: '20px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', marginBottom: '24px' }}>
+        <h2 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--primary)', marginBottom: '12px' }}>Frequently Asked Questions</h2>
+        {PRODUCT_FAQS.map(({ q, a }) => (
+          <details key={q} style={{ borderTop: '1px solid var(--border)', padding: '12px 0' }}>
+            <summary style={{ cursor: 'pointer', fontWeight: '600', fontSize: '15px', color: 'var(--text)' }}>{q}</summary>
+            <p style={{ marginTop: '8px', color: 'var(--text-muted)', lineHeight: '1.7', fontSize: '14px' }}>{a}</p>
+          </details>
+        ))}
+      </section>
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (

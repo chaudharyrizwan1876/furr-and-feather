@@ -2,6 +2,8 @@ import { Toaster } from 'react-hot-toast';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from '@/lib/site';
+import { siteGraph } from '@/lib/schema';
+import JsonLd from '@/components/JsonLd';
 import connectDB from '@/lib/mongodb';
 import Product from '@/models/Product';
 import './globals.css';
@@ -35,11 +37,10 @@ export const metadata = {
     'furr feathers hospital', 'online pet store pakistan', 'cod pet medicines',
   ],
 
-  // Canonical URL
+  // No canonical here: a canonical set in the root layout is inherited by
+  // every page that doesn't set its own, which told Google that /shop,
+  // /about, /blog... were copies of the home page. Each page sets its own.
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: '/',
-  },
 
   // Open Graph (Facebook, WhatsApp sharing)
   openGraph: {
@@ -104,40 +105,14 @@ export const viewport = {
   themeColor: '#2F7D3A',
 };
 
-// Organization/LocalBusiness schema — tells Google this is a real local
-// business (name, address, phone, hours), which feeds the Knowledge Panel
-// and local search results, not just the usual blue links.
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: SITE_NAME,
-  url: SITE_URL,
-  image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
-  telephone: '+923295780676',
-  email: 'info@furrandfeathers.com',
-  priceRange: 'Rs. 250 - Rs. 30,000',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Chandni Chowk, Murree Road',
-    addressLocality: 'Rawalpindi',
-    addressCountry: 'PK',
-  },
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-    opens: '10:00',
-    closes: '22:00',
-  },
-  areaServed: ['Rawalpindi', 'Islamabad', 'Pakistan'],
-};
-
 export default async function RootLayout({ children }) {
   const categoriesInStock = await getCategoriesInStock();
 
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
+        {/* Business + website graph: name, address, phone, hours, logo */}
+        <JsonLd data={siteGraph()} />
         <Toaster position="top-right" />
         <Navbar />
         {children}

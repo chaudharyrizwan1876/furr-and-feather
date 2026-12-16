@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { FiMapPin, FiPhone, FiMail, FiClock } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
+import { BUSINESS, whatsappLink } from '@/lib/site';
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -37,10 +38,10 @@ export default function ContactPage() {
             <h3 style={{ fontWeight: '700', fontSize: '18px', color: 'var(--primary)', marginBottom: '20px' }}>Get In Touch</h3>
 
             {[
-              { icon: <FiMapPin size={20} />, title: 'Address', value: 'Chandni Chowk, Murree Road, Rawalpindi' },
-              { icon: <FiPhone size={20} />, title: 'Phone', value: '+923295780676' },
-              { icon: <FiMail size={20} />, title: 'Email', value: 'info@furrandfeathers.com' },
-              { icon: <FiClock size={20} />, title: 'Working Hours', value: '10:00 AM - 10:00 PM' },
+              { icon: <FiMapPin size={20} />, title: 'Address', value: `${BUSINESS.street}, ${BUSINESS.city}` },
+              { icon: <FiPhone size={20} />, title: 'Phone', value: BUSINESS.phone },
+              { icon: <FiMail size={20} />, title: 'Email', value: BUSINESS.email },
+              { icon: <FiClock size={20} />, title: 'Working Hours', value: BUSINESS.hoursText },
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
                 <div style={{ backgroundColor: '#f0f1ff', color: 'var(--primary)', borderRadius: '10px', width: '42px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -59,7 +60,7 @@ export default function ContactPage() {
             <FaWhatsapp size={36} style={{ marginBottom: '10px' }} />
             <h3 style={{ fontWeight: '700', fontSize: '16px', marginBottom: '6px' }}>Chat With Us Instantly</h3>
             <p style={{ fontSize: '13px', opacity: 0.9, marginBottom: '16px' }}>Get quick answers on WhatsApp</p>
-            <a href="https://wa.me/923001234567" target="_blank" style={{ backgroundColor: 'white', color: '#25D366', padding: '10px 24px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none', fontSize: '14px', display: 'inline-block' }}>
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: 'white', color: '#25D366', padding: '10px 24px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none', fontSize: '14px', display: 'inline-block' }}>
               Open WhatsApp
             </a>
           </div>

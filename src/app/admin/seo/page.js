@@ -4,9 +4,10 @@ import { FiSearch, FiPlus, FiEdit2, FiTrash2, FiX, FiUploadCloud, FiExternalLink
 import toast from 'react-hot-toast';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import BlogEditor from '@/components/admin/BlogEditor';
+import { VET, authorName } from '@/lib/site';
 
 const emptyForm = {
-  title: '', slug: '', content: '', excerpt: '', category: 'General', author: 'Admin',
+  title: '', slug: '', content: '', excerpt: '', category: 'General', author: VET.name,
   isPublished: false, metaTitle: '', metaDescription: '', focusKeyword: '',
 };
 
@@ -61,7 +62,7 @@ export default function AdminSeoPage() {
   const openEditForm = (blog) => {
     setForm({
       title: blog.title, slug: blog.slug, content: blog.content, excerpt: blog.excerpt || '',
-      category: blog.category || 'General', author: blog.author || 'Admin',
+      category: blog.category || 'General', author: authorName(blog.author),
       isPublished: blog.isPublished, metaTitle: blog.metaTitle || '', metaDescription: blog.metaDescription || '',
       focusKeyword: blog.focusKeyword || '',
     });

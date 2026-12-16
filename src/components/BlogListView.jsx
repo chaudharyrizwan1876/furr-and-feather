@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { optimizedImage } from '@/lib/cloudinaryUrl';
+import { authorName } from '@/lib/site';
 
 const categories = ['All', 'Dog Care', 'Cat Care', 'Bird Care', 'General'];
 
@@ -46,7 +47,7 @@ export default function BlogListView({ blogs }) {
                   <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '14px' }}>{post.excerpt}</p>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-muted)', borderTop: '1px solid var(--border)', paddingTop: '12px' }}>
                     <span>{new Date(post.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                    <span>By {post.author}</span>
+                    <span>By {authorName(post.author)}</span>
                   </div>
                 </div>
               </div>

@@ -4,11 +4,13 @@ import connectDB from '@/lib/mongodb';
 import Blog from '@/models/Blog';
 import Product from '@/models/Product';
 import { toPlain } from '@/lib/serialize';
-import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE } from '@/lib/site';
+import { SITE_URL, DEFAULT_OG_IMAGE, authorName } from '@/lib/site';
 import { categoryUrl } from '@/lib/categories';
 import BackButton from '@/components/BackButton';
 import ProductCard from '@/components/ProductCard';
 import { optimizedImage } from '@/lib/cloudinaryUrl';
+import JsonLd from '@/components/JsonLd';
+import { ORG_ID, breadcrumbSchema } from '@/lib/schema';
 
 // Cache each blog post for 60 seconds instead of hitting the database on
 // every single visit.
@@ -73,30 +75,19 @@ export default async function BlogDetailPage({ params }) {
     image: [post.image || `${SITE_URL}${DEFAULT_OG_IMAGE}`],
     datePublished: post.createdAt,
     dateModified: post.updatedAt || post.createdAt,
-    author: { '@type': 'Organization', name: post.author || SITE_NAME },
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}${DEFAULT_OG_IMAGE}` },
-    },
+    // A named author is a strong trust signal for pet-health content
+    author: { '@type': 'Person', name: authorName(post.author), worksFor: { '@id': ORG_ID } },
+    publisher: { '@id': ORG_ID },
+    inLanguage: 'en-PK',
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${post.slug}` },
   };
 
-  // JSON-LD Breadcrumb Schema
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
-      { '@type': 'ListItem', position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` },
-    ],
-  };
+  const crumbs = breadcrumbSchema([['Home', '/'], ['Blog', '/blog'], [post.title, `/blog/${post.slug}`]]);
 
   return (
     <div style={{ backgroundColor: 'var(--bg)', minHeight: '100vh' }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={articleSchema} />
+      <JsonLd data={crumbs} />
 
       {/* Breadcrumb */}
       <div style={{ backgroundColor: 'white', padding: '14px 20px', borderBottom: '1px solid var(--border)' }}>
@@ -119,7 +110,7 @@ export default async function BlogDetailPage({ params }) {
 
           <div style={{ display: 'flex', gap: '20px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border)' }}>
             <span>📅 {new Date(post.createdAt).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-            <span>✍️ By {post.author}</span>
+            <span>✍️ By {authorName(post.author)}</span>
           </div>
 
           {post.image && (

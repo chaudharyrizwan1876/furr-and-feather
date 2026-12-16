@@ -3,15 +3,7 @@ import Product from '@/models/Product';
 import Blog from '@/models/Blog';
 import { SITE_URL } from '@/lib/site';
 import { CATEGORIES } from '@/lib/categories';
-
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+import { slugify } from '@/lib/slugify';
 
 export default async function sitemap() {
   // Static pages
@@ -22,6 +14,8 @@ export default async function sitemap() {
     { url: `${SITE_URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/track-order`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE_URL}/shipping-policy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/privacy-policy`, changeFrequency: 'yearly', priority: 0.2 },
   ];
 
   let categoryPages = [];
@@ -32,12 +26,14 @@ export default async function sitemap() {
   try {
     await connectDB();
 
-    const products = await Product.find({ isActive: true }).select('slug brand category updatedAt').lean();
+    const products = await Product.find({ isActive: true }).select('slug brand category images updatedAt').lean();
     productPages = products.map((product) => ({
       url: `${SITE_URL}/products/${product.slug}`,
       lastModified: product.updatedAt || new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
+      // Image sitemap: helps product photos show up in Google Images
+      ...(product.images?.length && { images: product.images.slice(0, 5) }),
     }));
 
     // Only list category pages that actually have at least one product —
@@ -68,12 +64,13 @@ export default async function sitemap() {
       priority: 0.7,
     }));
 
-    const blogs = await Blog.find({ isPublished: true }).select('slug updatedAt').lean();
+    const blogs = await Blog.find({ isPublished: true }).select('slug image updatedAt').lean();
     blogPages = blogs.map((post) => ({
       url: `${SITE_URL}/blog/${post.slug}`,
       lastModified: post.updatedAt || new Date(),
       changeFrequency: 'monthly',
       priority: 0.6,
+      ...(post.image && { images: [post.image] }),
     }));
   } catch (err) {
     console.error('Sitemap: failed to fetch data', err);

@@ -3,6 +3,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { FaFacebook, FaInstagram, FaYoutube, FaWhatsapp } from 'react-icons/fa';
 import { CATEGORIES } from '@/lib/categories';
+import { BUSINESS, whatsappLink } from '@/lib/site';
+
+// Icon for each public profile in BUSINESS.sameAs, picked by its address.
+const socialIcon = (url) => (/facebook/.test(url) ? <FaFacebook /> : /instagram/.test(url) ? <FaInstagram /> : /youtube/.test(url) ? <FaYoutube /> : null);
 
 export default function Footer({ categoriesInStock }) {
   // Only link to categories that currently have at least one product — an
@@ -27,12 +31,10 @@ export default function Footer({ categoriesInStock }) {
             </p>
             <div style={{ display: 'flex', gap: '10px' }}>
               {[
-                { icon: <FaFacebook />, href: '#' },
-                { icon: <FaInstagram />, href: '#' },
-                { icon: <FaYoutube />, href: '#' },
-                { icon: <FaWhatsapp />, href: '#' },
-              ].map((s, i) => (
-                <a key={i} href={s.href} style={{ backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '14px', transition: 'background 0.2s' }}
+                ...BUSINESS.sameAs.map((href) => ({ href, icon: socialIcon(href), label: new URL(href).hostname })).filter((s) => s.icon),
+                { href: whatsappLink(), icon: <FaWhatsapp />, label: 'WhatsApp' },
+              ].map((s) => (
+                <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} style={{ backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '14px', transition: 'background 0.2s' }}
                   onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.3)'}
                   onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.15)'}
                 >
@@ -79,9 +81,9 @@ export default function Footer({ categoriesInStock }) {
           <div>
             <h4 style={{ fontWeight: '700', marginBottom: '10px', fontSize: '14px' }}>Contact Us</h4>
             <div style={{ fontSize: '13px', lineHeight: '1.8', opacity: 0.85 }}>
-              <p>📍 Murree Road, Rawalpindi</p>
-              <p>📞 03295780676</p>
-              <p>✉️ info@furrandfeathers.com</p>
+              <p>📍 {BUSINESS.street}, {BUSINESS.city}</p>
+              <p>📞 <a href={`tel:${BUSINESS.phone}`} style={{ color: 'inherit' }}>{BUSINESS.phoneLocal}</a></p>
+              <p>✉️ <a href={`mailto:${BUSINESS.email}`} style={{ color: 'inherit' }}>{BUSINESS.email}</a></p>
               <p style={{ marginTop: '8px', fontWeight: '600' }}>Payment Methods:</p>
               <p>💵 Cash on Delivery</p>
               <p>📱 Easypaisa / JazzCash</p>
@@ -92,10 +94,10 @@ export default function Footer({ categoriesInStock }) {
 
         {/* Bottom Bar */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.2)', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <p style={{ fontSize: '12px', opacity: 0.7 }}>© 2024 Furr & Feather's Hospital. All Rights Reserved.</p>
+          <p style={{ fontSize: '12px', opacity: 0.7 }}>© {new Date().getFullYear()} Furr & Feather's Hospital. All Rights Reserved.</p>
           <div style={{ display: 'flex', gap: '16px' }}>
-            {['Privacy Policy', 'Returns & Refunds', 'Shipping Policy'].map((item) => (
-              <Link key={item} href="/" style={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: '12px' }}>{item}</Link>
+            {[['Shipping & Delivery', '/shipping-policy'], ['Privacy Policy', '/privacy-policy']].map(([label, href]) => (
+              <Link key={href} href={href} style={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: '12px' }}>{label}</Link>
             ))}
           </div>
         </div>

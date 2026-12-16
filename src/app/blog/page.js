@@ -7,6 +7,13 @@ import BlogListView from '@/components/BlogListView';
 // every single visit — a newly published post still appears within a minute.
 export const revalidate = 60;
 
+export const metadata = {
+  title: 'Pet Care Blog: Vet Advice for Dogs, Cats & Birds in Pakistan',
+  description: 'Practical guides on deworming, tick and flea control, vaccination, feeding and everyday care for dogs, cats and birds in Pakistan.',
+  alternates: { canonical: '/blog' },
+  openGraph: { type: 'website', url: '/blog' },
+};
+
 async function getBlogs() {
   await connectDB();
   const blogs = await Blog.find({ isPublished: true }).sort({ createdAt: -1 }).lean();

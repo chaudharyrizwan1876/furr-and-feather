@@ -23,7 +23,7 @@ export default function AboutPage() {
               Furr & Feather's Hospital was founded with a simple mission, to make genuine, high-quality veterinary medicines and pet care products accessible to every pet owner in Pakistan.
             </p>
             <p style={{ fontSize: '15px', lineHeight: '1.8', color: 'var(--text)' }}>
-              As a team led by a qualified veterinary doctor, we understand the importance of authentic products and proper guidance when it comes to your pet's health. We've built this platform to bridge the gap between trusted veterinary care and everyday pet owners across the country.
+              As a team led by Dr. Hashim, a qualified veterinary doctor, we understand the importance of authentic products and proper guidance when it comes to your pet's health. We've built this platform to bridge the gap between trusted veterinary care and everyday pet owners across the country.
             </p>
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', fontSize: '140px' }}>

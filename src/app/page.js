@@ -9,12 +9,16 @@ import { toPlain } from '@/lib/serialize';
 import ProductCard, { StarRating } from '@/components/ProductCard';
 import CategoryCard from '@/components/CategoryCard';
 import { CATEGORIES } from '@/lib/categories';
+import { whatsappLink } from '@/lib/site';
 
 // Cache the rendered page for 60 seconds instead of hitting the database on
 // every single visit (force-dynamic) — admin changes (new products, featured
 // order, approved reviews) still show up within a minute, but most visitors
 // get an instant cached response instead of waiting on a fresh DB query.
 export const revalidate = 60;
+
+// Title and description come from the root layout's defaults.
+export const metadata = { alternates: { canonical: '/' } };
 
 const trustBadges = [
   { icon: <FiShield size={28} />, title: 'Genuine Products', desc: 'Trusted and Certified' },
@@ -217,7 +221,7 @@ export default async function HomePage() {
             <h3 style={{ fontWeight: '700', fontSize: '20px', marginBottom: '6px' }}>Need Help? Chat with our Pet Care Experts</h3>
             <p style={{ opacity: 0.9, fontSize: '14px' }}>Available 9 AM to 9 PM, Monday to Saturday</p>
           </div>
-          <a href="https://wa.me/923295780676" target="_blank" style={{ backgroundColor: 'white', color: '#25D366', padding: '12px 28px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" style={{ backgroundColor: 'white', color: '#25D366', padding: '12px 28px', borderRadius: '8px', fontWeight: '700', textDecoration: 'none', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <FaWhatsapp size={18} /> Chat on WhatsApp
           </a>
         </div>

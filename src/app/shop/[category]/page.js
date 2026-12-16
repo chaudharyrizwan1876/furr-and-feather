@@ -5,6 +5,8 @@ import { toPlain } from '@/lib/serialize';
 import { getCategoryBySlug, categoryDbFilter, categoryIntro } from '@/lib/categories';
 import { SITE_URL } from '@/lib/site';
 import ShopView from '@/components/ShopView';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbSchema, collectionSchema } from '@/lib/schema';
 
 // Cache each category page for 60 seconds instead of hitting the database on
 // every single visit — new/edited products still show up within a minute.
@@ -55,20 +57,13 @@ export default async function ShopCategoryPage({ params, searchParams }) {
 
   const products = await getProducts(cat.name);
 
-  // JSON-LD Breadcrumb Schema
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_URL}/shop` },
-      { '@type': 'ListItem', position: 3, name: cat.name, item: `${SITE_URL}/shop/${cat.slug}` },
-    ],
-  };
+  const crumbs = breadcrumbSchema([['Home', '/'], ['Shop', '/shop'], [cat.name, `/shop/${cat.slug}`]]);
+  const collection = collectionSchema({ name: cat.name, description: categoryIntro(cat.name), path: `/shop/${cat.slug}`, products });
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <JsonLd data={crumbs} />
+      <JsonLd data={collection} />
       <ShopView initialProducts={products} initialCategory={cat.name} initialFeatured={featured} intro={categoryIntro(cat.name)} />
     </>
   );

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { VET } from '@/lib/site';
 
 const blogSchema = new mongoose.Schema(
   {
@@ -8,7 +9,7 @@ const blogSchema = new mongoose.Schema(
     excerpt: { type: String },
     image: { type: String },
     category: { type: String },
-    author: { type: String, default: 'Admin' },
+    author: { type: String, default: VET.name },
     isPublished: { type: Boolean, default: false },
     metaTitle: { type: String },
     metaDescription: { type: String },
