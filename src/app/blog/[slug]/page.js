@@ -10,7 +10,9 @@ import BackButton from '@/components/BackButton';
 import ProductCard from '@/components/ProductCard';
 import { optimizedImage } from '@/lib/cloudinaryUrl';
 import JsonLd from '@/components/JsonLd';
+import PriceTable from '@/components/PriceTable';
 import { ORG_ID, breadcrumbSchema } from '@/lib/schema';
+import { BLOG_PRICE_GUIDES, guideFilter, priceRows } from '@/lib/priceGuides';
 
 // Cache each blog post for 60 seconds instead of hitting the database on
 // every single visit.
@@ -40,6 +42,12 @@ async function getBlogData(slug) {
   // when there is one, otherwise just the store's featured picks. Either
   // way, the article links through to real product/category pages instead
   // of being a dead end.
+  const guide = BLOG_PRICE_GUIDES[slug];
+  if (guide) {
+    const guideProducts = toPlain(await Product.find(guideFilter(guide)).lean());
+    return { post, relatedPosts, relatedProducts: guideProducts.slice(0, 4), shopUrl: categoryUrl('Pet Food'), shopLabel: guide.shopLabel, guide, rows: priceRows(guideProducts) };
+  }
+
   const productCategory = BLOG_TO_PRODUCT_CATEGORY[post.category];
   const productFilter = productCategory ? { category: productCategory, isActive: true } : { isActive: true, isFeatured: true };
   const relatedProductDocs = await Product.find(productFilter).limit(4).lean();
@@ -58,12 +66,16 @@ export default async function BlogDetailPage({ params }) {
     notFound();
   }
 
-  const { post, relatedPosts, relatedProducts, shopUrl, shopLabel } = data;
+  const { post, relatedPosts, relatedProducts, shopUrl, shopLabel, guide, rows = [] } = data;
   // Content can be written as semantic HTML (headings, links, lists — styled
   // by the .blog-content rules in globals.css) for proper formatting and
   // internal links. Older plain-text posts (no HTML tags) still fall back
   // to one paragraph per line, same as before.
   const isHtmlContent = /<[a-z][\s\S]*>/i.test(post.content);
+  // Price guides show the live price list right after the introduction, so
+  // the answer to "what does it cost" comes before the long read.
+  const firstHeading = post.content.search(/<h2[\s>]/i);
+  const splitAt = rows.length > 0 && firstHeading > 0 ? firstHeading : 0;
   const paragraphs = isHtmlContent ? [] : post.content.split('\n').filter((p) => p.trim());
 
   // JSON-LD Article schema — lets Google show author/date in search results
@@ -120,7 +132,17 @@ export default async function BlogDetailPage({ params }) {
           )}
 
           {isHtmlContent ? (
-            <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+            <>
+              {splitAt > 0 && <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content.slice(0, splitAt) }} />}
+              {rows.length > 0 && (
+                <section style={{ margin: '12px 0 32px' }}>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--text)', marginBottom: '14px', lineHeight: '1.3' }}>{guide.heading}</h2>
+                  <p style={{ fontSize: '15px', lineHeight: '1.9', color: 'var(--text)', marginBottom: '18px' }}>{guide.intro}</p>
+                  <PriceTable rows={rows} caption={guide.heading} />
+                </section>
+              )}
+              <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content.slice(splitAt) }} />
+            </>
           ) : (
             paragraphs.map((para, i) => (
               <p key={i} style={{ fontSize: '15px', lineHeight: '1.9', color: 'var(--text)', marginBottom: '18px' }}>{para}</p>
